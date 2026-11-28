@@ -1,0 +1,38 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Распаковать ZIP
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Нашёл архив: $ZIP"
+          mkdir -p mod
+          unzip -q "$ZIP" -d mod
+          ls mod
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.8
+
+      - name: Сборка
+        working-directory: mod
+        run: gradle build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devushki-mod
+          path: |
+            mod/build/libs/*.jar
+            !mod/build/libs/*-sources.jar
